@@ -1,0 +1,26 @@
+{
+    "name": "saper/saper-geolocation",
+    "description": "Lets navigator.geolocation work inside the NativePHP Android WebView.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.3",
+        "nativephp/mobile": "^4.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Saper\\SaperGeolocation\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Saper\\SaperGeolocation\\SaperGeolocationServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}

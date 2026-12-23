@@ -1,0 +1,31 @@
+{
+    "name": "saper/saper-geolocation",
+    "version": "1.0.0",
+    "description": "Lets navigator.geolocation work inside the Android WebView: declares location permissions and asks for them on demand.",
+    "namespace": "SaperGeolocation",
+    "license": "MIT",
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [
+        {
+            "name": "SaperGeolocation.PermissionStatus",
+            "android": "com.saper.plugins.geolocation.SaperGeolocationFunctions.PermissionStatus",
+            "android_params": [
+                "activity"
+            ],
+            "description": "Returns the Android location permission status (granted, approximate or denied). Registering it also installs the WebView geolocation handler."
+        }
+    ],
+    "android": {
+        "min_version": 33,
+        "permissions": [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION"
+        ]
+    },
+    "ios": {
+        "min_version": "18.2"
+    },
+    "service_provider": "Saper\\SaperGeolocation\\SaperGeolocationServiceProvider"
+}

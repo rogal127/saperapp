@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6153c738a595911ef645e049d0db2e75",
+    "content-hash": "fad9079cf3f0ddf5a70204ff8b4c11f6",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -4012,6 +4012,43 @@
                 }
             ],
             "time": "2025-08-19T18:57:03+00:00"
+        },
+        {
+            "name": "saper/saper-geolocation",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/saper-geolocation",
+                "reference": "3f5d8d3b2f0d5d81a3446f169ee0ef63af2e719a"
+            },
+            "require": {
+                "nativephp/mobile": "^4.7",
+                "php": "^8.3"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Saper\\SaperGeolocation\\SaperGeolocationServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Saper\\SaperGeolocation\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Lets navigator.geolocation work inside the NativePHP Android WebView.",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
         },
         {
             "name": "spatie/laravel-package-tools",
