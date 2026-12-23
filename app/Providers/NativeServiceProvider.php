@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Saper\SaperGeolocation\SaperGeolocationServiceProvider;
+use Saper\SaperWebview\SaperWebviewServiceProvider;
 
 class NativeServiceProvider extends ServiceProvider
 {
@@ -35,8 +35,7 @@ class NativeServiceProvider extends ServiceProvider
     public function plugins(): array
     {
         return [
-            SaperGeolocationServiceProvider::class,
-
+            SaperWebviewServiceProvider::class,
         ];
     }
 }

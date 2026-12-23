@@ -1,0 +1,31 @@
+{
+    "name": "saper/saper-webview",
+    "version": "1.0.0",
+    "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation (asks for the location permission on demand) and <input type=\"file\"> (camera, photo picker, documents).",
+    "namespace": "SaperWebview",
+    "license": "MIT",
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [
+        {
+            "name": "SaperWebview.LocationStatus",
+            "android": "com.saper.plugins.webview.SaperWebviewFunctions.LocationStatus",
+            "android_params": [
+                "activity"
+            ],
+            "description": "Returns the Android location permission status (granted, approximate or denied). Registering it also installs the WebView enhancements."
+        }
+    ],
+    "android": {
+        "min_version": 26,
+        "permissions": [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION"
+        ]
+    },
+    "ios": {
+        "min_version": "18.2"
+    },
+    "service_provider": "Saper\\SaperWebview\\SaperWebviewServiceProvider"
+}

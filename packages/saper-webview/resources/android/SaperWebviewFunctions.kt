@@ -1,10 +1,10 @@
-package com.saper.plugins.geolocation
+package com.saper.plugins.webview
 
 import androidx.fragment.app.FragmentActivity
 import com.nativephp.mobile.bridge.BridgeFunction
 import com.nativephp.mobile.bridge.BridgeResponse
 
-object SaperGeolocationFunctions {
+object SaperWebviewFunctions {
 
     /**
      * Reports the Android location permission: "granted" (precise),
@@ -13,11 +13,11 @@ object SaperGeolocationFunctions {
      * NativePHP builds this class once per MainActivity, when it registers
      * bridge functions, and hands it the activity. A plugin gets no other
      * hook into the activity, so its constructor is where the WebView
-     * geolocation handler is installed.
+     * enhancements are installed.
      */
-    class PermissionStatus(private val activity: FragmentActivity) : BridgeFunction {
+    class LocationStatus(private val activity: FragmentActivity) : BridgeFunction {
         init {
-            WebViewGeolocation.install(activity)
+            WebViewEnhancer.install(activity)
         }
 
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {
