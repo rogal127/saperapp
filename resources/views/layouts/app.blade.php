@@ -170,6 +170,8 @@
     </script>
 </head>
 <body>
+    {{-- Powłoka Androida (NativePHP) bierze stąd token CSRF; bez tego po zalogowaniu używa starego. --}}
+    <input type="hidden" name="_token" value="{{ csrf_token() }}" autocomplete="off">
     <div class="screen">
         <div style="flex:1;min-height:0;display:flex;flex-direction:column">
             @yield('content')
