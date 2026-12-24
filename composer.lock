@@ -4019,7 +4019,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/saper-webview",
-                "reference": "681fb054cc37278b304266f50dacd5f6ffd740a9"
+                "reference": "e8e203af748b23162329b95844a49b9fd87de494"
             },
             "require": {
                 "nativephp/mobile": "^4.7",
@@ -4044,7 +4044,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation and file inputs.",
+            "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation, microphone and file inputs.",
             "transport-options": {
                 "symlink": false,
                 "relative": true

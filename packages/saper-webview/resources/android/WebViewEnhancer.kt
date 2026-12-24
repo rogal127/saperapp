@@ -66,10 +66,11 @@ private fun <I, O> FragmentActivity.launchOnce(
 }
 
 /**
- * Fills two gaps in the NativePHP WebView, whose WebChromeClient overrides
- * neither onGeolocationPermissionsShowPrompt nor onShowFileChooser: without
- * them the WebView refuses every navigator.geolocation request and
- * <input type="file"> opens nothing.
+ * Fills three gaps in the NativePHP WebView, whose WebChromeClient overrides
+ * none of onGeolocationPermissionsShowPrompt, onPermissionRequest and
+ * onShowFileChooser: without them the WebView refuses every
+ * navigator.geolocation and getUserMedia request, and <input type="file">
+ * opens nothing.
  *
  * The WebView is created lazily, so this watches the activity's layout and
  * wraps the client of whichever WebView the activity currently has.
@@ -111,51 +112,58 @@ internal object LocationPermission {
         else -> "denied"
     }
 
-    fun isGranted(context: Context): Boolean = permissions.any { isGranted(context, it) }
+    fun requester(activity: FragmentActivity) = PermissionRequester(activity, permissions)
 
     private fun isGranted(context: Context, permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+}
 
-    /**
-     * Asks Android for location access, one system dialog at a time.
-     * Callbacks that arrive while the dialog is open wait for its answer.
-     * Main thread only.
-     */
-    class Requester(private val activity: FragmentActivity) {
-        private val waiting = mutableListOf<(Boolean) -> Unit>()
-        private var isAsking = false
+/**
+ * Asks Android for a group of permissions, one system dialog at a time; any
+ * one of them is enough. Callbacks that arrive while the dialog is open wait
+ * for its answer. Main thread only.
+ */
+internal class PermissionRequester(
+    private val activity: FragmentActivity,
+    private val permissions: Array<String>,
+) {
+    private val waiting = mutableListOf<(Boolean) -> Unit>()
+    private var isAsking = false
 
-        fun request(onResult: (Boolean) -> Unit) {
-            if (isGranted(activity)) {
-                onResult(true)
-                return
-            }
-
-            waiting += onResult
-
-            if (isAsking) {
-                return
-            }
-
-            isAsking = true
-
-            val launched = activity.launchOnce(ActivityResultContracts.RequestMultiplePermissions(), permissions) {
-                isAsking = false
-                answerWaiting()
-            }
-
-            if (!launched) {
-                isAsking = false
-                answerWaiting()
-            }
+    fun request(onResult: (Boolean) -> Unit) {
+        if (isGranted()) {
+            onResult(true)
+            return
         }
 
-        private fun answerWaiting() {
-            val granted = isGranted(activity)
-            val callbacks = waiting.toList()
-            waiting.clear()
-            callbacks.forEach { it(granted) }
+        waiting += onResult
+
+        if (isAsking) {
+            return
         }
+
+        isAsking = true
+
+        val launched = activity.launchOnce(ActivityResultContracts.RequestMultiplePermissions(), permissions) {
+            isAsking = false
+            answerWaiting()
+        }
+
+        if (!launched) {
+            isAsking = false
+            answerWaiting()
+        }
+    }
+
+    private fun isGranted(): Boolean = permissions.any {
+        ContextCompat.checkSelfPermission(activity, it) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun answerWaiting() {
+        val granted = isGranted()
+        val callbacks = waiting.toList()
+        waiting.clear()
+        callbacks.forEach { it(granted) }
     }
 }
 
@@ -294,14 +302,17 @@ internal class FileChooser(private val activity: FragmentActivity) {
 
 /**
  * Hands every call to the NativePHP client it wraps, except the geolocation
- * prompt and the file chooser, which it handles itself.
+ * prompt, microphone requests and the file chooser, which it handles itself.
  */
 internal class EnhancedChromeClient(
     activity: FragmentActivity,
     private val delegate: WebChromeClient,
 ) : WebChromeClient() {
 
-    private val locationRequester = LocationPermission.Requester(activity)
+    private val locationRequester = LocationPermission.requester(activity)
+
+    private val microphoneRequester =
+        PermissionRequester(activity, arrayOf(Manifest.permission.RECORD_AUDIO))
 
     private val fileChooser = FileChooser(activity)
 
@@ -309,7 +320,7 @@ internal class EnhancedChromeClient(
         origin: String,
         callback: GeolocationPermissions.Callback,
     ) {
-        if (!isAppOrigin(origin)) {
+        if (!isAppOrigin(Uri.parse(origin))) {
             Log.w(TAG, "Location refused for a page outside the app: $origin")
             callback.invoke(origin, false, false)
             return
@@ -318,9 +329,26 @@ internal class EnhancedChromeClient(
         locationRequester.request { granted -> callback.invoke(origin, granted, false) }
     }
 
-    /** Only the app's own pages, served by the embedded PHP server, get the location. */
-    private fun isAppOrigin(origin: String): Boolean =
-        Uri.parse(origin).host in setOf("127.0.0.1", "localhost")
+    /** Only the app's own pages, served by the embedded PHP server, get the location or microphone. */
+    private fun isAppOrigin(origin: Uri): Boolean = origin.host in setOf("127.0.0.1", "localhost")
+
+    override fun onPermissionRequest(request: PermissionRequest) {
+        val wantsOnlyMicrophone =
+            request.resources.contentEquals(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+
+        if (!wantsOnlyMicrophone || !isAppOrigin(request.origin)) {
+            delegate.onPermissionRequest(request)
+            return
+        }
+
+        microphoneRequester.request { granted ->
+            if (granted) {
+                request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+            } else {
+                request.deny()
+            }
+        }
+    }
 
     override fun onShowFileChooser(
         webView: WebView,
@@ -375,8 +403,6 @@ internal class EnhancedChromeClient(
 
     override fun onJsBeforeUnload(view: WebView, url: String?, message: String?, result: JsResult): Boolean =
         delegate.onJsBeforeUnload(view, url, message, result)
-
-    override fun onPermissionRequest(request: PermissionRequest) = delegate.onPermissionRequest(request)
 
     override fun onPermissionRequestCanceled(request: PermissionRequest) =
         delegate.onPermissionRequestCanceled(request)

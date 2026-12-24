@@ -1,7 +1,7 @@
 {
     "name": "saper/saper-webview",
     "version": "1.0.0",
-    "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation (asks for the location permission on demand) and <input type=\"file\"> (camera, photo picker, documents).",
+    "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation (asks for the location permission on demand), getUserMedia audio (asks for the microphone) and <input type=\"file\"> (camera, photo picker, documents).",
     "namespace": "SaperWebview",
     "license": "MIT",
     "platforms": [
@@ -21,7 +21,14 @@
         "min_version": 26,
         "permissions": [
             "android.permission.ACCESS_FINE_LOCATION",
-            "android.permission.ACCESS_COARSE_LOCATION"
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.MODIFY_AUDIO_SETTINGS"
+        ],
+        "features": [
+            { "name": "android.hardware.microphone", "required": false },
+            { "name": "android.hardware.location", "required": false },
+            { "name": "android.hardware.location.gps", "required": false }
         ]
     },
     "ios": {

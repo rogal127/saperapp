@@ -1,6 +1,6 @@
 {
     "name": "saper/saper-webview",
-    "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation and file inputs.",
+    "description": "Fills gaps in the NativePHP Android WebView: navigator.geolocation, microphone and file inputs.",
     "type": "nativephp-plugin",
     "license": "MIT",
     "version": "1.0.0",
